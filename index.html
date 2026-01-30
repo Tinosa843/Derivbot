@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Deriv Over 3 Digits Bot</title>
+
+<style>
+
+body{
+
+ margin:0;
+
+ background:#120b24;
+
+ color:#e6edf3;
+
+ font-family:Arial;
+
+ padding:15px;
+
+ overflow-x:hidden
+
+}
+
+.watermark{
+
+ position:fixed;
+
+ top:-20%;
+
+ left:-10%;
+
+ width:150%;
+
+ height:150%;
+
+ display:flex;
+
+ align-items:center;
+
+ justify-content:center;
+
+ font-size:120px;
+
+ font-weight:bold;
+
+ color:rgba(160,120,255,0.12);
+
+ transform:rotate(-45deg);
+
+ pointer-events:none;
+
+ user-select:none;
+
+ z-index:0
+
+}
+
+section{
+
+ background:#1a1333;
+
+ padding:15px;
+
+ border-radius:10px;
+
+ margin-bottom:15px;
+
+ position:relative;
+
+ z-index:1
+
+}
+
+h1,h2{color:#b79cff}
+
+input,select,button{
+
+ width:100%;
+
+ padding:10px;
+
+ margin-top:5px;
+
+ background:#120b24;
+
+ color:#e6edf3;
+
+ border:1px solid #3b2c66;
+
+ border-radius:6px
+
+}
+
+button{font-weight:bold;cursor:pointer}
+
+.start{background:#6a4cff}
+
+.stop{background:#c23b3b}
+
+.hidden{display:none}
+
+.grid{
+
+ display:grid;
+
+ grid-template-columns:repeat(5,1fr);
+
+ gap:10px;
+
+ text-align:center
+
+}
+
+.digit{
+
+ background:#0f0a1e;
+
+ border:1px solid #3b2c66;
+
+ border-radius:8px;
+
+ padding:10px;
+
+ transition:0.15s
+
+}
+
+.glow{
+
+ box-shadow:0 0 18px #b79cff;
+
+ border-color:#b79cff
+
+}
+
+.win{color:#6dff9f;font-weight:bold}
+
+.loss{color:#ff6b6b;font-weight:bold}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="watermark">Tinosa</div>
+
+<section id="login">
+
+<h2>Enter Password</h2>
+
+<input type="password" id="pwd">
+
+<button onclick="unlock()">Unlock</button>
+
+<p id="err" style="color:red"></p>
+
+</section>
+
+<div id="app" class="hidden">
+
+<h1>Deriv Digits OVER 5 Bot</h1>
+
+<section>
+
+<h2>Settings</h2>
+
+<input id="token" placeholder="Deriv API Token">
+
+<select id="symbol">
+
+  <option value="R_10">Volatility 10</option>
+
+  <option value="R_25">Volatility 25</option>
+
+  <option value="R_50">Volatility 50</option>
+
+  <option value="R_75">Volatility 75</option>
+
+  <option value="R_100">Volatility 100</option>
+
+  <option value="1HZ10V">Volatility 10 (1s)</option>
+
+  <option value="1HZ15V">Volatility 15(1s)</option>
+
+  <option value="1HZ25V">Volatility 25 (1s)</option>
+
+  <option value="1HZ30V">Volatility 30(1s)</option>
+
+  <option value="1HZ50V">Volatility 50 (1s)</option>
+
+  <option value="1HZ75V">Volatility 75 (1s)</option>
+
+  <option value="1HZ90V">Volatility 90 (1s)</option>
+
+  <option value="1HZ100V">Volatility 100 (1s)</option>
+
+  <option value="JD10">Jump 10</option>
+
+  <option value="JD25">Jump 25</option>
+
+  <option value="JD50">Jump 50</option>
+
+  <option value="JD75">Jump 75</option>
+
+  <option value="JD100">Jump 100</option>
+
+</select>
+
+<input id="stake" type="number" placeholder="Stake">
+
+<input id="stopLoss" type="number" placeholder="Stop Loss">
+
+<input id="takeProfit" type="number" placeholder="Take Profit">
+
+<select id="mart">
+
+ <option value="none">No Martingale</option>
+
+ <option value="simple">Simple x2</option>
+
+ <option value="recovery">Recovery</option>
+
+</select>
+
+</section>
+
+<section>
+
+<h2>Account</h2>
+
+<p>Holder: <span id="holder">-</span></p>
+
+<p>Type: <span id="accType">-</span></p>
+
+<p>Balance: <span id="balance">0.00</span></p>
+
+<p>Total P/L: <span id="pl">0.00</span></p>
+
+</section>
+
+<section>
+
+<h2>Digit Appearance</h2>
+
+<div class="grid" id="digits"></div>
+
+</section>
+
+<section>
+
+<button class="start" onclick="startBot()">Start Bot</button>
+
+<button class="stop" onclick="stopBot()">Stop Bot</button>
+
+</section>
+
+<section>
+
+<h2>Performance</h2>
+
+<p class="win">Total Wins: <span id="wins">0</span></p>
+
+<p class="loss">Total Losses: <span id="losses">0</span></p>
+
+<p>Performance: <span id="perf">0.00%</span></p>
+
+</section>
+
+</div>
+
+<audio id="winSound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+
+<audio id="lossSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+<audio id="tpSound" src="https://actions.google.com/sounds/v1/cartoon/slide_whistle_to_drum_hit.ogg"></audio>
+
+<audio id="slSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+
+<script>
+
+const TG_TOKEN="8316141658:AAGCdwVEqqyVxM_LEZ4vevH7dymgP4dwo78";
+
+const TG_CHAT="7798311668";
+
+function tg(msg){
+
+ fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`,{
+
+  method:"POST",
+
+  headers:{"Content-Type":"application/json"},
+
+  body:JSON.stringify({chat_id:TG_CHAT,text:msg})
+
+ });
+
+}
+
+function unlock(){
+
+ if(pwd.value==="Tinosa@2008"){
+
+  login.style.display="none";
+
+  app.classList.remove("hidden");
+
+ }else err.textContent="Wrong password";
+
+}
+
+let ws,running=false,tradeOpen=false;
+
+let digitsCount=Array(10).fill(0),totalTicks=0;
+
+let wins=0,losses=0,totalPL=0;
+
+let baseStake=0,currentStake=0;
+
+let account={};
+
+// Performance panel DOM refs
+
+const winsEl=document.getElementById("wins");
+
+const lossesEl=document.getElementById("losses");
+
+const perfEl=document.getElementById("perf");
+
+for(let i=0;i<10;i++){
+
+ let d=document.createElement("div");
+
+ d.className="digit";
+
+ d.id="d"+i;
+
+ d.innerHTML=`<h3>${i}</h3><p id="p${i}">0%</p>`;
+
+ digits.appendChild(d);
+
+}
+
+function startBot(){
+
+ baseStake=parseFloat(stake.value);
+
+ currentStake=baseStake;
+
+ ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+
+ ws.onopen=()=>ws.send(JSON.stringify({authorize:token.value}));
+
+ ws.onmessage=e=>handle(JSON.parse(e.data));
+
+ running=true;
+
+ tg(`🤖 BOT STARTED
+
+Name: ${account.fullname||"-"}
+
+Account: ${account.is_virtual?"DEMO":"REAL"}`);
+
+}
+
+function stopBot(){
+
+ running=false;
+
+ if(ws) ws.close();
+
+ tg(`🛑 BOT STOPPED
+
+Name: ${account.fullname||"-"}
+
+Account: ${account.is_virtual?"DEMO":"REAL"}`);
+
+}
+
+function handle(m){
+
+ if(m.authorize){
+
+  account=m.authorize;
+
+  holder.textContent=account.fullname;
+
+  accType.textContent=account.is_virtual?"DEMO":"REAL";
+
+  ws.send(JSON.stringify({balance:1,subscribe:1}));
+
+  ws.send(JSON.stringify({ticks:symbol.value,subscribe:1}));
+
+ }
+
+ if(m.balance){
+
+  balance.textContent=parseFloat(m.balance.balance).toFixed(2);
+
+ }
+
+ if(m.tick && running){
+
+  let d=parseInt(m.tick.quote.toString().slice(-1));
+
+  totalTicks++; digitsCount[d]++;
+
+  for(let i=0;i<10;i++){
+
+   document.getElementById("p"+i).textContent=((digitsCount[i]/totalTicks)*100).toFixed(1)+"%";
+
+   document.getElementById("d"+i).classList.remove("glow");
+
+  }
+
+  document.getElementById("d"+d).classList.add("glow");
+
+  // *** UPDATED TRIGGER ***
+
+  if(!tradeOpen && d>=1 && d<=3){
+
+   tradeOpen=true;
+
+   ws.send(JSON.stringify({
+
+    buy:1,
+
+    price:currentStake,
+
+    parameters:{
+
+     amount:currentStake,
+
+     basis:"stake",
+
+     contract_type:"DIGITOVER",
+
+     barrier:5,   // ⚡ barrier changed to 5
+
+     symbol:symbol.value,
+
+     duration:1,
+
+     duration_unit:"t",
+
+     currency:"USD"
+
+    }
+
+   }));
+
+  }
+
+ }
+
+ if(m.buy){
+
+  ws.send(JSON.stringify({proposal_open_contract:1,contract_id:m.buy.contract_id,subscribe:1}));
+
+ }
+
+ if(m.proposal_open_contract && m.proposal_open_contract.is_sold){
+
+  tradeOpen=false;
+
+  let p=m.proposal_open_contract.profit;
+
+  totalPL+=p;
+
+  pl.textContent=totalPL.toFixed(2);
+
+  let usedStake=currentStake;
+
+  if(p>0){
+
+   wins++;
+
+   winSound.play();
+
+   currentStake=baseStake;
+
+  }else{
+
+   losses++;
+
+   lossSound.play();
+
+   if(mart.value==="simple") currentStake=currentStake*2;
+
+   if(mart.value==="recovery") currentStake=baseStake + Math.abs(totalPL);
+
+  }
+
+  // Update performance
+
+  winsEl.textContent=wins;
+
+  lossesEl.textContent=losses;
+
+  let perf=(wins+losses)>0?(wins/(wins+losses))*100:0;
+
+  perfEl.textContent=perf.toFixed(2)+"%";
+
+  tg(`📊 TRADE RESULT
+
+Name: ${account.fullname}
+
+Account: ${account.is_virtual?"DEMO":"REAL"}
+
+Pair: ${symbol.value}
+
+Stake: ${usedStake}
+
+Result: ${p>0?"✅ PROFIT":"❌ LOSS"}
+
+P/L: ${p}
+
+Balance: $${parseFloat(balance.textContent).toFixed(2)}`);
+
+  if(+takeProfit.value && totalPL>=+takeProfit.value){
+
+   tpSound.play();
+
+   alert("🎉 TAKE PROFIT HIT!");
+
+   tg(`🎉 TAKE PROFIT HIT!
+
+Name: ${account.fullname}
+
+Account: ${account.is_virtual?"DEMO":"REAL"}`);
+
+   stopBot();
+
+  }
+
+  if(+stopLoss.value && totalPL<=-+stopLoss.value){
+
+   slSound.play();
+
+   alert("🛑 STOP LOSS HIT!");
+
+   tg(`🛑 STOP LOSS HIT!
+
+Name: ${account.fullname}
+
+Account: ${account.is_virtual?"DEMO":"REAL"}`);
+
+   stopBot();
+
+  }
+
+ }
+
+}
+
+</script>
+
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
